@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3eb">
+  <title>幻想符卡册</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="topbar wrap">
+      <a class="brand" href="#packs" aria-label="幻想符卡册首页"><span class="brand-seal" aria-hidden="true">符</span><span>幻想符卡册</span></a>
+      <nav aria-label="主导航">
+        <a href="#packs" id="nav-packs" aria-current="page">开卡包</a>
+        <a href="#archive" id="nav-archive">图鉴 <span id="nav-owned">0</span></a>
+      </nav>
+      <div class="balance" title="余响可用来兑换指定符卡"><span aria-hidden="true">✧</span> <b id="balance">0</b> 余响</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="status" class="status" role="status" hidden></p>
+    <section id="pack-view" aria-label="开卡包">
+      <section class="hero" id="hero" data-theme="scarlet" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div id="hero-category" class="category"></div>
+          <h1 id="hero-title">正在载入符卡</h1>
+          <p id="hero-description"></p>
+          <div class="hero-actions">
+            <button type="button" class="primary" id="draw" disabled>撕开卡包 <span aria-hidden="true">↗</span></button>
+            <button type="button" class="text-button" id="show-odds" disabled>查看掉率</button>
+          </div>
+          <p class="draw-note" id="draw-note">每包 3 张符卡 · 免费开启</p>
+        </div>
+        <div class="hero-illustration" aria-hidden="true">
+          <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+          <span class="orbit-diamond orbit-a">✦</span><span class="orbit-diamond orbit-b">✧</span><span class="orbit-diamond orbit-c">✦</span>
+          <div id="hero-pack"></div>
+        </div>
+        <div class="hero-footer"><span id="hero-progress"></span><progress id="hero-meter" max="1" value="0" aria-label="当前卡包的收录进度"></progress></div>
+      </section>
+
+      <section class="shelf" aria-labelledby="pack-title">
+        <div class="section-heading">
+          <div><h2 id="pack-title">选一个卡包</h2><p>从喜欢的作品开始收录。</p></div>
+          <div class="filter-tabs" id="pack-filters" role="group" aria-label="卡包分类"></div>
+        </div>
+        <div id="pack-list" class="pack-grid"></div>
+      </section>
+    </section>
+
+    <section id="archive-view" hidden aria-labelledby="archive-title">
+      <div class="section-heading archive-heading">
+        <div><h1 id="archive-title">符卡图鉴</h1><p id="archive-total"></p></div>
+        <button type="button" class="secondary" id="show-exchange">余响兑换说明</button>
+      </div>
+      <div class="archive-controls">
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" placeholder="搜索符卡或角色" aria-label="搜索符卡或角色" type="search"></label>
+        <label><span class="sr-only">卡包</span><select id="archive-pack"></select></label>
+        <label><span class="sr-only">稀有度</span><select id="archive-rarity"></select></label>
+        <label class="checkbox"><input type="checkbox" id="owned-only" checked> 仅已收录</label>
+      </div>
+      <div id="archive-grid" class="archive-grid"></div>
+      <nav id="pagination" class="pagination" aria-label="图鉴分页" hidden>
+        <button type="button" class="secondary" id="prev-page">上一页</button><span id="page-number"></span><button type="button" class="secondary" id="next-page">下一页</button>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>东方 Project 同人符卡收藏</span>
+    <a href="https://thwiki.cc/分类:官作符卡列表" target="_blank" rel="noopener">资料来源 THBWiki ↗</a>
+  </footer>
+
+  <dialog id="opening" aria-labelledby="opening-title">
+    <div class="dialog-content opening-content">
+      <button type="button" class="close" id="close-opening" aria-label="关闭开包">×</button>
+      <h2 id="opening-title"></h2>
+      <p class="opening-caption" id="opening-caption" aria-live="polite"></p>
+      <div class="opening-stage" id="opening-stage"></div>
+      <div class="opening-actions">
+        <button type="button" class="secondary" id="reveal-all">全部翻开</button>
+        <button type="button" class="primary" id="open-again" hidden>再开一包 <span aria-hidden="true">↗</span></button>
+        <button type="button" class="secondary" id="review-archive" hidden>去图鉴</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="info" aria-label="符卡详情">
+    <div class="dialog-content info-content">
+      <button type="button" class="close" id="close-info" aria-label="关闭">×</button>
+      <div id="info-body"></div>
+    </div>
+  </dialog>
+</body>
+</html>
