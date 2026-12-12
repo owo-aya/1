@@ -651,14 +651,21 @@ const aliases = new Map(Object.entries({
 
 export function migrateLegacy(save) {
   if (!Object.keys(save.owned).some(id => aliases.has(id))) return save
-  const owned = {}
+  const totals = new Map()
   for (const [id, count] of Object.entries(save.owned)) {
     const key = aliases.get(id) ?? id
-    owned[key] = (owned[key] ?? 0) + count
+    const total = (totals.get(key) ?? 0) + count
+    if (!Number.isSafeInteger(total)) throw new Error('存档数量超出范围')
+    totals.set(key, total)
   }
-  const pending = save.pending
+  const result = { ...save, owned: Object.fromEntries(totals) }
+  const { pending } = save
   if (Array.isArray(pending?.results)) {
-    pending.results = pending.results.map(item => ({ ...item, id: aliases.get(item.id) ?? item.id }))
+    // A corrupt slot is rejected separately by restorePending. It must not
+    // prevent the migration of an otherwise intact collection.
+    const results = pending.results.map(item =>
+      aliases.has(item?.id) ? { ...item, id: aliases.get(item.id) } : item)
+    result.pending = { ...pending, results }
   }
-  return { ...save, owned }
+  return result
 }
