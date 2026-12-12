@@ -25,28 +25,7 @@ const paths = {
 }
 export const icon = name => `<svg aria-hidden="true" class="icon ic-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="${paths[name]}"/></svg>`
 
-// Each sheet has three columns and two rows. A rare work pack uses the
-// same artwork as its regular edition with a different crimp and frame.
-const sheets = {
-  sleeves: ['th06','th07','th08','photo','duel','book'],
-  flowers: ['th09','th10','th11','th12','th13','th14'],
-  skies: ['th15','th16','th17','th18','th19','th20'],
-  prizes: ['foil','gold','super','rare','fighting','portrait'],
-}
-const covers = new Map(Object.entries(sheets).flatMap(([file, list]) =>
-  list.map((id, index) => [id, {file, index}])))
-const variants = {extra:'super',hard:'fighting',stage6:'th17',finale:'th20',mega:'rare',side:'photo'}
-
-export function packet(pack) {
-  const key = variants[pack.id] ?? (pack.workIds.length===1 && pack.category==='main' ? pack.workIds[0] : pack.id)
-  const {file,index} = covers.get(key) ?? {file:'cover',index:-1}
-  const title = pack.id === 'base' ? '月虹符卡' : pack.name
-  return `<span aria-hidden="true" class="packet tier-${pack.tier}" style="--x:${index%3*50}%;--y:${index>2?100:0}%">
-    <span class="wrapper ${index===-1?'torii':''}" style="background-image:url('./art/${file}.webp')"></span>
-    <span class="pack-frame"></span><span class="package-name" style="--letters:${Math.max(title.length,4)}">${html(title)}<small>TOUHOU SPELL CARD</small></span>
-    <span class="crimp"></span><span class="crimp bottom"></span>
-  </span>`
-}
+export { packet } from './pack-design.js'
 
 export function ornament() {
   const ticks = Array.from({length:96}, (_,i) => `<path transform="rotate(${i*3.75})" d="M0 172v${i%4 ? 3 : 7}"/>`)

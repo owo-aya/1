@@ -3,6 +3,7 @@ import {
   openPack, revealCards, achievements, market, characterUnlocked,
 } from './game.js'
 import { $, html, icon, packet, ornament, notify, showInfo, preference, remember, sound } from './ui.js'
+import { landscape } from './scenery.js'
 import { createStore } from './store.js'
 import { createArchive } from './archive.js'
 import { createMarket } from './market.js'
@@ -71,7 +72,11 @@ function renderHome() {
   const empty=!held.length && !wait
   const ok=hasCards(pack)
   $('hero-title').textContent=empty?'卡包已开完':pack.name
-  $('hero-pack').innerHTML=packet(pack)
+  const hero=$('hero-pack')
+  if (hero.dataset.active!==pack.id) {
+    hero.innerHTML=packet(pack)
+    hero.dataset.active=pack.id
+  }
   $('hero-pack').disabled=!ok || empty
   $('show-odds').disabled=!ok || empty
   $('draw').disabled=!ok && !empty
@@ -80,12 +85,21 @@ function renderHome() {
   $('auto').hidden=empty || wait || !(pack.id==='base'? read().level>=20 && count(pack.id)>1 : count(pack.id)>=10)
   $('before').disabled=$('after').disabled=held.length<2 || !!wait
   $('total').textContent=held.reduce((sum,p)=>sum+count(p.id),0)
-  $('pack-list').innerHTML=held.map(p=>`<button class="pack-tile" data-pack="${p.id}" aria-pressed="${p.id===pack.id}" aria-label="${html(p.name)}，剩余 ${count(p.id)} 包">${packet(p)}
-    <b>×${count(p.id)}</b><span>${html(p.name)}</span></button>`).join('') ||
-    '<a class="secondary" href="#market">去集市补充卡包</a>'
-  const tile=$('pack-list').querySelector('[aria-pressed=true]')
+  // Keep the foil prints (and keyboard focus) when switching packs or
+  // flipping a card. The inventory only changes on an actual draw or claim.
+  const tray=$('pack-list')
+  const inventory=held.map(p=>p.id+':'+count(p.id)).join(',')
+  if (tray.dataset.inventory!==inventory) {
+    tray.innerHTML=held.map(p=>`<button class="pack-tile" data-pack="${p.id}" aria-label="${html(p.name)}，剩余 ${count(p.id)} 包">${packet(p)}
+      <b>×${count(p.id)}</b><span>${html(p.name)}</span></button>`).join('') ||
+      '<a class="secondary" href="#market">去集市补充卡包</a>'
+    tray.dataset.inventory=inventory
+  }
+  for (const item of tray.querySelectorAll('[data-pack]')) {
+    item.setAttribute('aria-pressed',String(item.dataset.pack===pack.id))
+  }
+  const tile=tray.querySelector('[aria-pressed=true]')
   if (tile) {
-    const tray=$('pack-list')
     if(tile.offsetLeft-tray.offsetLeft < tray.scrollLeft || tile.offsetLeft-tray.offsetLeft+tile.offsetWidth > tray.scrollLeft+tray.clientWidth)
       tray.scrollLeft=tile.offsetLeft-tray.offsetLeft+(tile.offsetWidth-tray.clientWidth)/2
   }
@@ -353,6 +367,7 @@ async function json(file) {
 
 async function init() {
   document.querySelectorAll('[data-icon]').forEach(el=>{el.outerHTML=icon(el.dataset.icon)})
+  document.querySelector('.landscape').innerHTML=landscape()
   document.querySelector('.orbit').innerHTML=ornament()
   document.querySelector('.breeze').innerHTML=Array.from({length:15},(_,i)=>
     `<i style="left:${(i*29)%114}%;animation-delay:-${(i*17)%12}s;animation-duration:${10+i%6}s"></i>`).join('')

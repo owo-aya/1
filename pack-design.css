@@ -1,0 +1,46 @@
+.packet {
+  --leaf: #ffdb87;
+  --seam: var(--sky);
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 252 / 384;
+  isolation: isolate;
+  container-type: inline-size;
+  border-radius: 1%;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--sky) 2%, var(--sunrise) 48%, var(--land));
+  box-shadow: 0 1px 1px #44151d70, 0 4px 9px #5724242a;
+  color: var(--leaf);
+  pointer-events: none;
+}
+.packet.tier-blue { --seam: #2463a1; --leaf: #fff1b6; }
+.packet.tier-purple { --seam: #663d85; --leaf: #ffe8a8; }
+.packet.tier-gold { --seam: #c68a24; --leaf: #ffe79f; }
+.packet .sleeve-print {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  font-family: var(--serif, "Songti SC", "Noto Serif CJK SC", serif);
+}
+.packet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#1d091d87, #fff4d747 2%, transparent 4.5% 92%, #fefbec29 96%, #2204098a),
+    linear-gradient(111deg, transparent 20%, #fff9e629 36%, transparent 46%, #210a130e 82%, #ffe9ac19);
+}
+.packet .crimp {
+  position: absolute;
+  display: block;
+  height: 6.6%;
+  inset: 0 0 auto;
+  background:
+    repeating-linear-gradient(90deg,#fff4c14f 0 .45cqw, #21081c4a .65cqw 1.2cqw,transparent 1.55cqw 2cqw),
+    linear-gradient(90deg,#42142652,#fff1b473 10%,transparent 17% 66%,#ffeca66e 85%,transparent 96%),
+    var(--seam);
+  box-shadow: inset 0 .65cqw #fdf2cb98, inset 0 -.55cqw #49140955, 0 .65cqw var(--leaf);
+}
+.packet .crimp.bottom { top: auto; bottom: 0; transform: rotate(180deg); }
