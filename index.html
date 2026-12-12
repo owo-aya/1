@@ -2,96 +2,133 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f3eb">
-  <title>幻想符卡册</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff9ef">
+  <title>月虹市场 · 东方符卡收藏</title>
+  <link rel="icon" href="./art/mark.svg">
+  <link rel="preload" href="./art/market.webp" as="image">
+  <link rel="preload" href="./art/cover.webp" as="image">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./cards.css">
+  <link rel="stylesheet" href="./market.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="topbar wrap">
-      <a class="brand" href="#packs" aria-label="幻想符卡册首页"><span class="brand-seal" aria-hidden="true">符</span><span>幻想符卡册</span></a>
-      <nav aria-label="主导航">
-        <a href="#packs" id="nav-packs" aria-current="page">开卡包</a>
-        <a href="#archive" id="nav-archive">图鉴 <span id="nav-owned">0</span></a>
+  <header class="mast">
+    <div class="headrow">
+      <a href="#packs" class="brand">
+        <img src="./art/mark.svg" alt="" width="50" height="50">
+        <span>月虹市场<small>TOUHOU SPELL CARDS</small></span>
+      </a>
+      <nav id="nav" aria-label="主导航">
+        <a id="nav-packs" href="#packs" aria-current="page"><i data-icon="pack"></i>开包</a>
+        <a id="nav-archive" href="#archive"><i data-icon="book"></i>图鉴</a>
+        <a id="nav-market" href="#market"><i data-icon="shop"></i>集市</a>
+        <a id="nav-trophies" href="#trophies"><i data-icon="trophy"></i>成就</a>
       </nav>
-      <div class="balance" title="余响可用来兑换指定符卡"><span aria-hidden="true">✧</span> <b id="balance">0</b> 余响</div>
+      <div class="account">
+        <button id="level" title="等级与宝箱" aria-label="等级与宝箱"></button>
+        <button id="show-exchange" title="余响兑换" aria-label="余响兑换"><i data-icon="crystal"></i><b id="balance">0</b></button>
+        <button id="sound" class="tool" aria-label="声音"></button>
+        <button id="settings" class="tool" aria-label="设置与存档" title="设置与存档"><i data-icon="gear"></i></button>
+      </div>
     </div>
   </header>
-
-  <main class="wrap">
-    <p id="status" class="status" role="status" hidden></p>
-    <section id="pack-view" aria-label="开卡包">
-      <section class="hero" id="hero" data-theme="scarlet" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <div id="hero-category" class="category"></div>
-          <h1 id="hero-title">正在载入符卡</h1>
-          <p id="hero-description"></p>
-          <div class="hero-actions">
-            <button type="button" class="primary" id="draw" disabled>撕开卡包 <span aria-hidden="true">↗</span></button>
-            <button type="button" class="text-button" id="show-odds" disabled>查看掉率</button>
+  <div id="warnings" role="alert"></div>
+  <main>
+    <section id="pack-view">
+      <div class="scene">
+        <div class="breeze" aria-hidden="true"></div>
+        <div class="stage">
+          <div class="carousel">
+            <div class="orbit" aria-hidden="true"></div>
+            <button class="arrow" id="before" aria-label="上一个卡包"><i data-icon="left"></i></button>
+            <button type="button" aria-label="点击开包" id="hero-pack" disabled></button>
+            <button class="arrow" id="after" aria-label="下一个卡包"><i data-icon="right"></i></button>
           </div>
-          <p class="draw-note" id="draw-note">每包 3 张符卡 · 免费开启</p>
+          <div class="pack-label" aria-live="polite">
+            <h1 id="hero-title">月虹符卡包</h1>
+            <div class="subline"><span id="draw-note">正在整理卡包…</span><span class="divider"></span>
+              <button id="show-odds" disabled>查看掉率<i data-icon="info"></i></button>
+            </div>
+          </div>
+          <div class="action"><button id="draw" class="primary draw" disabled>开启卡包</button><button id="auto" hidden>连开</button></div>
         </div>
-        <div class="hero-illustration" aria-hidden="true">
-          <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
-          <span class="orbit-diamond orbit-a">✦</span><span class="orbit-diamond orbit-b">✧</span><span class="orbit-diamond orbit-c">✦</span>
-          <div id="hero-pack"></div>
+      </div>
+      <section class="shelf wrap">
+        <div class="shelf-head">
+          <h2><i data-icon="stack"></i>我的卡包<span id="total"></span></h2>
+          <div class="rule"></div>
+          <button id="all-packs" class="text">全部卡包<i data-icon="right"></i></button>
         </div>
-        <div class="hero-footer"><span id="hero-progress"></span><progress id="hero-meter" max="1" value="0" aria-label="当前卡包的收录进度"></progress></div>
-      </section>
-
-      <section class="shelf" aria-labelledby="pack-title">
-        <div class="section-heading">
-          <div><h2 id="pack-title">选一个卡包</h2><p>从喜欢的作品开始收录。</p></div>
-          <div class="filter-tabs" id="pack-filters" role="group" aria-label="卡包分类"></div>
-        </div>
-        <div id="pack-list" class="pack-grid"></div>
+        <div id="pack-list" class="tray" aria-label="卡包库存"></div>
       </section>
     </section>
 
-    <section id="archive-view" hidden aria-labelledby="archive-title">
-      <div class="section-heading archive-heading">
-        <div><h1 id="archive-title">符卡图鉴</h1><p id="archive-total"></p></div>
-        <button type="button" class="secondary" id="show-exchange">余响兑换说明</button>
+    <section id="archive-view" hidden class="wrap page">
+      <div class="page-head">
+        <div><h1><i data-icon="book"></i>收藏图鉴</h1><p id="archive-total"></p></div>
+        <div class="seg" id="archive-tabs" hidden>
+          <button data-tab="spells" aria-pressed="true">符卡</button><button data-tab="people">人物</button>
+        </div>
       </div>
-      <div class="archive-controls">
-        <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" placeholder="搜索符卡或角色" aria-label="搜索符卡或角色" type="search"></label>
-        <label><span class="sr-only">卡包</span><select id="archive-pack"></select></label>
-        <label><span class="sr-only">稀有度</span><select id="archive-rarity"></select></label>
-        <label class="checkbox"><input type="checkbox" id="owned-only" checked> 仅已收录</label>
+      <div class="filters">
+        <label class="search"><i data-icon="search"></i><input type="search" id="search" aria-label="搜索" placeholder="搜索符卡、角色、作品或标签"></label>
+        <select id="archive-pack" aria-label="卡包"></select>
+        <select id="archive-rarity" aria-label="稀有度"></select>
+        <select id="archive-work" aria-label="作品"></select>
+        <select id="archive-person" aria-label="角色"></select>
+        <select id="archive-tag" aria-label="标签"></select>
       </div>
-      <div id="archive-grid" class="archive-grid"></div>
-      <nav id="pagination" class="pagination" aria-label="图鉴分页" hidden>
-        <button type="button" class="secondary" id="prev-page">上一页</button><span id="page-number"></span><button type="button" class="secondary" id="next-page">下一页</button>
-      </nav>
+      <div class="toggles">
+        <label><input type="checkbox" id="owned-only" checked>仅已收录</label>
+        <label><input type="checkbox" id="missing">未收录</label>
+        <label><input type="checkbox" id="foil">辉光</label>
+        <label><input type="checkbox" id="favorite">心愿收藏</label>
+        <span id="matches"></span>
+      </div>
+      <div class="gallery" id="archive-grid"></div>
+      <div id="pagination" hidden>
+        <button id="prev-page" class="secondary">上一页</button><span id="page-number"></span><button id="next-page" class="secondary">下一页</button>
+      </div>
+    </section>
+
+    <section id="market-view" hidden class="wrap page">
+      <div class="page-head"><div><h1><i data-icon="shop"></i>月虹集市</h1><p>免费补给与限时货架</p></div>
+        <button class="secondary" id="to-inventory">我的卡包<i data-icon="right"></i></button></div>
+      <div id="supply"></div>
+      <div class="shelf-head"><h2>限时货架</h2><div class="rule"></div><span id="refresh"></span></div>
+      <div id="slots"></div>
+    </section>
+    <section id="trophies-view" hidden class="wrap page">
+      <div class="page-head"><div><h1><i data-icon="trophy"></i>收藏成就</h1><p id="achieved"></p></div>
+        <button class="secondary" id="chests"></button></div>
+      <div id="trophies"></div>
     </section>
   </main>
-
-  <footer class="wrap footer">
-    <span>东方 Project 同人符卡收藏</span>
+  <footer class="wrap"><span>东方 Project 同人作品</span><span id="record"></span>
     <a href="https://thwiki.cc/分类:官作符卡列表" target="_blank" rel="noopener">资料来源 THBWiki ↗</a>
   </footer>
-
   <dialog id="opening" aria-labelledby="opening-title">
-    <div class="dialog-content opening-content">
-      <button type="button" class="close" id="close-opening" aria-label="关闭开包">×</button>
+    <div class="opening-inner">
+      <button class="close tool" id="close-opening" aria-label="关闭开包"><i data-icon="close"></i></button>
       <h2 id="opening-title"></h2>
-      <p class="opening-caption" id="opening-caption" aria-live="polite"></p>
-      <div class="opening-stage" id="opening-stage"></div>
-      <div class="opening-actions">
-        <button type="button" class="secondary" id="reveal-all">全部翻开</button>
-        <button type="button" class="primary" id="open-again" hidden>再开一包 <span aria-hidden="true">↗</span></button>
-        <button type="button" class="secondary" id="review-archive" hidden>去图鉴</button>
+      <p id="opening-caption" aria-live="polite"></p>
+      <div id="opening-stage"></div>
+      <div class="actions">
+        <button class="secondary" id="review-archive" hidden>去图鉴</button>
+        <button class="primary" id="reveal-all">全部翻开</button>
+        <button class="primary" id="open-again" hidden>再开一包</button>
+        <button class="secondary" id="stop-auto" hidden>停止连开</button>
       </div>
     </div>
   </dialog>
-  <dialog id="info" aria-label="符卡详情">
-    <div class="dialog-content info-content">
-      <button type="button" class="close" id="close-info" aria-label="关闭">×</button>
+  <dialog id="info" aria-labelledby="info-title">
+    <div class="info-inner">
+      <button class="tool close" id="close-info" aria-label="关闭"><i data-icon="close"></i></button>
       <div id="info-body"></div>
     </div>
   </dialog>
+  <div id="status" hidden role="status" popover="manual"></div>
 </body>
 </html>

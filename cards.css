@@ -1,0 +1,67 @@
+.ticket {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 252 / 470;
+  perspective: 1000px;
+  text-align: center;
+  letter-spacing: normal;
+  font-weight: normal;
+  font-style: normal;
+  text-transform: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ticket[role="button"] { cursor: pointer; }
+.ticket:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.ticket .ticket-tilt,
+.ticket .ticket-spin,
+.ticket .ticket-print,
+.ticket .ticket-print > svg,
+.ticket .ticket-ice {
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.ticket .ticket-tilt,
+.ticket .ticket-spin {
+  transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.ticket .ticket-tilt::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  transform: translateZ(-4px);
+  box-shadow: 0 10px 20px #3b2d272b, 0 3px 6px #48231e38;
+}
+.ticket .ticket-print {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ticket .ticket-reverse { transform: rotateY(180deg); }
+.ticket[aria-pressed="true"] .ticket-spin { transform: rotateY(180deg); }
+.ticket .ticket-ice {
+  clip-path: inset(1.1% 2%);
+}
+.ticket[data-r="CH"] .ticket-ice { clip-path: none; }
+.ticket .ticket-print::after {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  background: radial-gradient(circle at var(--ticket-x, 50%) var(--ticket-y, 35%), #fff5, transparent 44%);
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity .28s;
+}
+.ticket.ticket-live .ticket-tilt {
+  transition-duration: .08s;
+  transform: rotateX(var(--ticket-rx)) rotateY(var(--ticket-ry));
+}
+.ticket.ticket-live .ticket-print::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ticket .ticket-spin, .ticket .ticket-tilt { transition: none; }
+}
