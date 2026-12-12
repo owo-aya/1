@@ -1,3 +1,5 @@
+import { migrateLegacy } from './legacy.js'
+
 // Keep v1 readable by older releases. The checksum catches accidental damage.
 const KEY = 'gensou-spellcard-gallery:v1'
 const MIRROR = KEY + ':mirror'
@@ -28,7 +30,7 @@ function decode(raw) {
       || Object.values(fields.owned).some(n => !Number.isSafeInteger(n) || n <= 0)) {
     throw new Error('存档格式错误')
   }
-  return fields
+  return migrateLegacy(fields)
 }
 
 // A renderer can still see its old localStorage snapshot just after another
